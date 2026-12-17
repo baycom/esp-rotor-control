@@ -139,6 +139,9 @@
           {{ $t('commons.azimut') }}<template v-if="settingsStore.hasElevation"> / El.</template>
         </span>
 
+        <!-- Order -->
+        <span class="fav-move">{{ $t('favorites.order') }}</span>
+
         <!-- Buttons -->
         <span class="fav-rot">{{ $t('favorites.moveTo') }}</span>
 
@@ -160,6 +163,25 @@
         <span class="fav-index fav-head small">{{ fav.id }}</span>
         <span class="fav-name no-wrap-ellip">{{ fav.name }}</span>
         <span class="fav-angle">{{ fav.angle }}°<template v-if="settingsStore.hasElevation"> / {{ typeof fav.elevation === 'number' ? fav.elevation + '°' : '--' }}</template></span>
+
+        <span class="fav-move flex-cc">
+          <button
+            class="btn-std-resp btn-move flex-cc"
+            :title="$t('favorites.moveUpBtn')"
+            :disabled="fav.id <= 1"
+            @click="settingsStore.moveFavorite(fav.id, -1)"
+          >
+            <Icon icon="fa-solid fa-arrow-up" class="small-icon" />
+          </button>
+          <button
+            class="btn-std-resp btn-move flex-cc"
+            :title="$t('favorites.moveDownBtn')"
+            :disabled="fav.id >= settingsStore.favorites.array.length"
+            @click="settingsStore.moveFavorite(fav.id, 1)"
+          >
+            <Icon icon="fa-solid fa-arrow-down" class="small-icon" />
+          </button>
+        </span>
 
         <button
           class="fav-rot btn-std-resp flex-cc"
@@ -417,7 +439,7 @@ function requestAngle(angle, elevation) {
 /* Favorites List */
 #favorites-list {
   display: grid;
-  grid-template-columns: auto 2fr auto auto auto;
+  grid-template-columns: auto 2fr auto auto auto auto;
   align-items: center;
   row-gap: 0.5em;
   column-gap: 1em;
@@ -429,7 +451,7 @@ function requestAngle(angle, elevation) {
   }
 
   hr {
-    grid-column: 1 / span 5;
+    grid-column: 1 / span 6;
   }
 
   .fav-head-sort-btn {
@@ -452,8 +474,26 @@ function requestAngle(angle, elevation) {
   }
 
   .fav-del,
-  .fav-rot {
+  .fav-rot,
+  .fav-move {
     justify-self: center;
+  }
+
+  .fav-move {
+    gap: 0.25em;
+  }
+
+  .btn-move {
+    padding: 0 0.6em;
+  }
+
+  /* Keep all columns visible on narrow phone screens */
+  @media (max-width: 420px) {
+    column-gap: 0.5em;
+
+    .btn-move {
+      padding: 0 0.4em;
+    }
   }
 
   button.fav-rot {

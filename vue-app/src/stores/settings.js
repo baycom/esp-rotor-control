@@ -437,6 +437,30 @@ export const useSettingsStore = defineStore('settings', () => {
         favorites.array = copy;
     }
 
+    // Move a favorite one place up (-1) or down (+1) in the custom order (= its ID).
+    // Swaps the IDs with the neighbour, switches the list to the custom order
+    // and sends the new order to the controller.
+    function moveFavorite(id, direction) {
+        let copy = JSON.parse(JSON.stringify(favorites.array));
+        copy.sort((a, b) => {
+            return a.id - b.id;
+        });
+        const from = copy.findIndex((fav) => fav.id === id);
+        const to = from + direction;
+        if (from < 0 || to < 0 || to >= copy.length) {
+            return false;
+        }
+        const moved = copy.splice(from, 1)[0];
+        copy.splice(to, 0, moved);
+        for (let i = 0; i < copy.length; i++) {
+            copy[i].id = i + 1;
+        }
+        favorites.array = copy;
+        sortFavoritesBy.id();
+        umbrellaStore.sendFavorites();
+        return true;
+    }
+
     // Collection of favorites sorting functions
     const sortFavoritesBy = {
         id: function (save = true) {
@@ -649,6 +673,7 @@ export const useSettingsStore = defineStore('settings', () => {
         isValidFavoritesArray,
         addFavorite,
         remFavorite,
+        moveFavorite,
         resetFavorites,
         sortFavoritesBy,
         reapplyFavoriteSorting,
